@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathMotion Studio — Visualize Mathematics in Motion</title>
+  <meta name="description" content="Beautiful animated mathematical function visualizer. Plot any equation with cinematic graph animations." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ░░ AMBIENT BACKGROUND ░░ -->
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-blob blob-1"></div>
+    <div class="ambient-blob blob-2"></div>
+    <div class="ambient-blob blob-3"></div>
+    <canvas id="bgCanvas"></canvas>
+  </div>
+
+  <!-- ░░ PAGE WRAPPER ░░ -->
+  <div class="page">
+
+    <!-- ══ HERO HEADER ══════════════════════════════════ -->
+    <header class="hero">
+      <!-- Logo mark -->
+      <div class="logo-block">
+        <svg class="logo-svg" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MathMotion logo">
+          <!-- Graph grid lines -->
+          <line x1="4" y1="28" x2="52" y2="28" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
+          <line x1="28" y1="4" x2="28" y2="52" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
+          <!-- Sine wave curve -->
+          <path class="logo-curve" d="M4 28 C10 28 12 10 16 10 C20 10 22 46 26 46 C30 46 32 10 36 10 C40 10 42 46 46 46 C48 46 50 28 52 28" stroke="url(#logoGrad)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <!-- Axis arrows -->
+          <path d="M49 25 L52 28 L49 31" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <path d="M25 7 L28 4 L31 7" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <!-- Origin dot -->
+          <circle cx="28" cy="28" r="2" fill="url(#logoGrad)" />
+          <defs>
+            <linearGradient id="logoGrad" x1="4" y1="28" x2="52" y2="28" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00e5ff"/>
+              <stop offset="100%" stop-color="#00ff9d"/>
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <div class="logo-text">
+          <h1 class="logo-name">MathMotion <span>Studio</span></h1>
+          <p class="logo-tagline">Visualize Mathematics in Motion</p>
+        </div>
+      </div>
+
+      <!-- Live pill -->
+      <div class="live-pill" aria-label="Live engine active">
+        <span class="pulse-dot"></span>
+        Engine Active
+      </div>
+    </header>
+
+    <!-- ══ RAMANUJAN QUOTE ════════════════════════════════ -->
+    <blockquote class="quote-block" aria-label="Quote by Srinivasa Ramanujan">
+      <div class="quote-ornament left">"</div>
+      <p class="quote-text">
+        An equation for me has no meaning unless it expresses a thought of God.
+      </p>
+      <div class="quote-ornament right">"</div>
+      <cite class="quote-author">
+        <span class="author-line"></span>
+        Srinivasa Ramanujan
+        <span class="author-years">1887 – 1920</span>
+      </cite>
+    </blockquote>
+
+    <!-- ══ CONTROL PANEL ════════════════════════════════ -->
+    <section class="panel" aria-label="Equation controls">
+
+      <!-- Input row -->
+      <div class="input-row">
+        <label class="input-label" for="eqInput">f(x) =</label>
+        <div class="input-shell" id="inputShell">
+          <input
+            id="eqInput"
+            class="eq-input"
+            type="text"
+            placeholder="Type any equation… e.g. sin(x), x^3"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div class="input-glow"></div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-play" id="playBtn" aria-label="Play animation">
+            <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M4 3.5l13 6.5-13 6.5V3.5z"/></svg>
+            Play
+          </button>
+          <button class="btn btn-reset" id="resetBtn" aria-label="Reset graph">
+            <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 10a6 6 0 1 0 1.03-3.38L3.27 4.85A8 8 0 1 1 2 10H4z"/></svg>
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Options row -->
+      <div class="options-row">
+        <div class="option">
+          <label class="opt-label" for="speedRange">Speed</label>
+          <input class="slider" id="speedRange" type="range" min="1" max="10" value="5" />
+          <span class="opt-val" id="speedVal">5</span>
+        </div>
+        <div class="option">
+          <label class="opt-label" for="xRangeSlider">X Range</label>
+          <input class="slider" id="xRangeSlider" type="range" min="2" max="30" value="10" />
+          <span class="opt-val" id="xRangeVal">±10</span>
+        </div>
+        <div class="option">
+          <label class="opt-label" for="thickSlider">Thickness</label>
+          <input class="slider" id="thickSlider" type="range" min="1" max="6" value="2" />
+          <span class="opt-val" id="thickVal">2px</span>
+        </div>
+        <div class="option">
+          <label class="opt-label">Color</label>
+          <div class="swatches" id="swatches">
+            <div class="swatch active" data-color="#00ff9d" style="--c:#00ff9d" title="Emerald"></div>
+            <div class="swatch" data-color="#00e5ff" style="--c:#00e5ff" title="Cyan"></div>
+            <div class="swatch" data-color="#ff6b9d" style="--c:#ff6b9d" title="Rose"></div>
+            <div class="swatch" data-color="#ffd166" style="--c:#ffd166" title="Gold"></div>
+            <div class="swatch" data-color="#c77dff" style="--c:#c77dff" title="Violet"></div>
+            <div class="swatch" data-color="#ff8c42" style="--c:#ff8c42" title="Amber"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Presets — categorized -->
+      <div class="presets-section">
+        <div class="presets-head">
+          <span class="presets-label">Presets</span>
+          <hr class="presets-rule" />
+        </div>
+
+        <div class="preset-group">
+          <span class="grp-label">Polynomial</span>
+          <div class="chips" data-group="poly">
+            <button class="chip active" data-expr="x*x"                          data-disp="x²">x²</button>
+            <button class="chip"        data-expr="x*x*x"                        data-disp="x³">x³</button>
+            <button class="chip"        data-expr="x*x*x*x"                      data-disp="x⁴">x⁴</button>
+            <button class="chip"        data-expr="x*x - 4*x + 3"                data-disp="x²−4x+3">x²−4x+3</button>
+            <button class="chip"        data-expr="x*x*x - 3*x"                  data-disp="x³−3x">x³−3x</button>
+            <button class="chip"        data-expr="x*x*x*x - 8*x*x + 3"          data-disp="x⁴−8x²+3">x⁴−8x²+3</button>
+            <button class="chip"        data-expr="2*x + 1"                      data-disp="2x+1">2x+1</button>
+            <button class="chip"        data-expr="0.1*x*x*x - x"               data-disp="0.1x³−x">0.1x³−x</button>
+          </div>
+        </div>
+
+        <div class="preset-group">
+          <span class="grp-label">Trigonometry</span>
+          <div class="chips">
+            <button class="chip" data-expr="sin(x)"                             data-disp="sin(x)">sin(x)</button>
+            <button class="chip" data-expr="cos(x)"                             data-disp="cos(x)">cos(x)</button>
+            <button class="chip" data-expr="tan(x)"                             data-disp="tan(x)">tan(x)</button>
+            <button class="chip" data-expr="1/sin(x)"                           data-disp="csc(x)">csc(x)</button>
+            <button class="chip" data-expr="1/cos(x)"                           data-disp="sec(x)">sec(x)</button>
+            <button class="chip" data-expr="1/tan(x)"                           data-disp="cot(x)">cot(x)</button>
+            <button class="chip" data-expr="sin(2*x) + cos(3*x)"               data-disp="sin2x+cos3x">sin2x+cos3x</button>
+            <button class="chip" data-expr="sin(x*x)"                           data-disp="sin(x²)">sin(x²)</button>
+            <button class="chip" data-expr="sin(x)/x"                           data-disp="sinc(x)">sinc(x)</button>
+            <button class="chip" data-expr="x * sin(x)"                         data-disp="x·sin(x)">x·sin(x)</button>
+            <button class="chip" data-expr="sin(x) * cos(x)"                   data-disp="sin·cos">sin·cos</button>
+          </div>
+        </div>
+
+        <div class="preset-group">
+          <span class="grp-label">Roots & |x|</span>
+          <div class="chips">
+            <button class="chip" data-expr="sqrt(abs(x))"                       data-disp="√|x|">√|x|</button>
+            <button class="chip" data-expr="sqrt(x)"                            data-disp="√x">√x</button>
+            <button class="chip" data-expr="abs(x)"                             data-disp="|x|">|x|</button>
+            <button class="chip" data-expr="abs(x*x - 4)"                       data-disp="|x²−4|">|x²−4|</button>
+            <button class="chip" data-expr="cbrt(x)"                            data-disp="∛x">∛x</button>
+            <button class="chip" data-expr="abs(sin(x))"                        data-disp="|sin(x)|">|sin(x)|</button>
+            <button class="chip" data-expr="x / (abs(x) + 0.001)"               data-disp="sgn(x)">sgn(x)</button>
+            <button class="chip" data-expr="sqrt(abs(x*x - 9))"                 data-disp="√|x²−9|">√|x²−9|</button>
+          </div>
+        </div>
+
+        <div class="preset-group">
+          <span class="grp-label">Exponential & Log</span>
+          <div class="chips">
+            <button class="chip" data-expr="exp(x)"                             data-disp="eˣ">eˣ</button>
+            <button class="chip" data-expr="exp(-x)"                            data-disp="e⁻ˣ">e⁻ˣ</button>
+            <button class="chip" data-expr="exp(x/4)"                           data-disp="eˣ/⁴">eˣ/⁴</button>
+            <button class="chip" data-expr="exp(-x*x)"                          data-disp="Gaussian">Gaussian</button>
+            <button class="chip" data-expr="exp(-x*x/2)"                        data-disp="Bell curve">Bell curve</button>
+            <button class="chip" data-expr="log(abs(x) + 0.001)"                data-disp="ln|x|">ln|x|</button>
+            <button class="chip" data-expr="log10(abs(x) + 0.001)"              data-disp="log₁₀|x|">log₁₀|x|</button>
+            <button class="chip" data-expr="x * exp(-abs(x))"                   data-disp="x·e⁻|x|">x·e⁻|x|</button>
+            <button class="chip" data-expr="log(1 + exp(x))"                    data-disp="softplus">softplus</button>
+          </div>
+        </div>
+
+        <div class="preset-group">
+          <span class="grp-label">Hyperbolic</span>
+          <div class="chips">
+            <button class="chip" data-expr="sinh(x)"                            data-disp="sinh(x)">sinh(x)</button>
+            <button class="chip" data-expr="cosh(x)"                            data-disp="cosh(x)">cosh(x)</button>
+            <button class="chip" data-expr="tanh(x)"                            data-disp="tanh(x)">tanh(x)</button>
+            <button class="chip" data-expr="1/tanh(x)"                          data-disp="coth(x)">coth(x)</button>
+            <button class="chip" data-expr="1/cosh(x)"                          data-disp="sech(x)">sech(x)</button>
+            <button class="chip" data-expr="x / tanh(x)"                        data-disp="x/tanh(x)">x/tanh(x)</button>
+          </div>
+        </div>
+
+        <div class="preset-group">
+          <span class="grp-label">Inverse Trig</span>
+          <div class="chips">
+            <button class="chip" data-expr="asin(x)"                            data-disp="arcsin(x)">arcsin(x)</button>
+            <button class="chip" data-expr="acos(x)"                            data-disp="arccos(x)">arccos(x)</button>
+            <button class="chip" data-expr="atan(x)"                            data-disp="arctan(x)">arctan(x)</button>
+            <button class="chip" data-expr="atan(x*x)"                          data-disp="arctan(x²)">arctan(x²)</button>
+          </div>
+        </div>
+
+        <div class="preset-group">
+          <span class="grp-label">Special & Fun</span>
+          <div class="chips">
+            <button class="chip" data-expr="1 / (1 + exp(-x))"                  data-disp="sigmoid">sigmoid</button>
+            <button class="chip" data-expr="max(0, x)"                          data-disp="ReLU">ReLU</button>
+            <button class="chip" data-expr="sin(1 / (x + 0.001))"              data-disp="sin(1/x)">sin(1/x)</button>
+            <button class="chip" data-expr="floor(x)"                           data-disp="⌊x⌋ floor">⌊x⌋</button>
+            <button class="chip" data-expr="ceil(x)"                            data-disp="⌈x⌉ ceil">⌈x⌉</button>
+            <button class="chip" data-expr="x - floor(x)"                       data-disp="frac(x)">frac(x)</button>
+            <button class="chip" data-expr="sin(3*x) + sin(5*x)/5 + sin(7*x)/7" data-disp="Fourier">Fourier</button>
+            <button class="chip" data-expr="pow(abs(x), 2/3)"                   data-disp="x^(2/3)">x^(2/3)</button>
+            <button class="chip" data-expr="sin(x) + sin(2*x)/2 + sin(3*x)/3"  data-disp="Sawtooth">Sawtooth</button>
+            <button class="chip" data-expr="exp(-abs(x)) * cos(4*x)"            data-disp="Damped wave">Damped</button>
+            <button class="chip" data-expr="x * x * sin(1 / (x + 0.001))"       data-disp="Topologist's sine">Topo sine</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ GRAPH STAGE ══════════════════════════════════ -->
+    <section class="graph-stage" aria-label="Graph visualization">
+      <div class="graph-topbar">
+        <div class="graph-eq-display">
+          <span class="geq-prefix">y =</span>
+          <span class="geq-expr" id="eqDisplay">x²</span>
+        </div>
+        <div class="graph-status">
+          <div class="status-ring"></div>
+          <span class="status-text" id="statusText">Ready</span>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="graphCanvas"></canvas>
+      </div>
+
+      <!-- Stats bar -->
+      <div class="stats-bar">
+        <div class="stat-item">
+          <span class="stat-label">Min Y</span>
+          <span class="stat-value" id="sMin">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Max Y</span>
+          <span class="stat-value accent" id="sMax">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Points</span>
+          <span class="stat-value" id="sPts">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Domain</span>
+          <span class="stat-value" id="sDomain">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Progress</span>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ FOOTER ═══════════════════════════════════════ -->
+    <footer class="footer">
+      <span>MathMotion Studio</span>
+      <span class="footer-sep">·</span>
+      <span>Built with precision & passion</span>
+    </footer>
+
+  </div><!-- /page -->
+
+  <!-- Error toast -->
+  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
